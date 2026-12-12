@@ -1,5 +1,6 @@
 .app {
   display: flex;
+  gap: var(--space-4);
   min-height: 100svh;
   width: 100%;
   background: transparent;

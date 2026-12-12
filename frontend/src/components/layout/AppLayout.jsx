@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
+import { Footer } from './Footer';
 import { useAuth } from '../../contexts/AuthContext';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 import styles from './Layout.module.css';
@@ -56,6 +57,7 @@ export function AppLayout() {
             <Outlet />
           </div>
         </main>
+        <Footer />
       </div>
     </div>
   );
