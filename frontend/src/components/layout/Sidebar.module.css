@@ -7,14 +7,13 @@
   z-index: 100;
   transition:
     width var(--transition-base),
-    padding var(--transition-base),
     transform var(--transition-base);
-  padding: 0 var(--space-4);
+  padding: 0;
 }
 
 .sidebarWrapper.collapsed {
   width: var(--sidebar-collapsed-width);
-  padding: 0 var(--space-2);
+  padding: 0;
 }
 
 .sidebarWrapper.mobileOpen {
@@ -364,7 +363,7 @@
 .resizeGripper {
   position: absolute;
   top: 0;
-  right: calc(var(--space-4) - 6px);
+  right: -6px;
   width: 12px;
   height: 100%;
   z-index: 3;
