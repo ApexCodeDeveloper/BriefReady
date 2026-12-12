@@ -16,7 +16,13 @@
 
 .main {
   flex: 1;
-  background: var(--color-bg);
+  background:
+    radial-gradient(
+      1100px 520px at 62% -180px,
+      color-mix(in srgb, var(--color-accent) 7%, transparent) 0%,
+      transparent 70%
+    ),
+    var(--color-bg);
 }
 
 .pageContainer {

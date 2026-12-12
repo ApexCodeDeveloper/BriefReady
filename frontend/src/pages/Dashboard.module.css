@@ -4,49 +4,115 @@
   gap: var(--space-6);
 }
 
-/* ============ Compact welcome header ============ */
+/* ============================================================
+   Hero
+   ============================================================ */
 .hero {
-  display: flex;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-5);
-  padding: var(--space-6) 1.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-xs);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  min-height: 448px;
+  padding: clamp(2rem, 3.4vw, 3.25rem) clamp(1.75rem, 3.4vw, 3.5rem);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 18%, var(--color-border));
+  border-radius: var(--radius-xl);
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-surface) 92%, var(--color-bg)) 0%,
+      var(--color-sidebar) 58%,
+      var(--color-bg) 100%
+    );
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+/* Ambient teal light */
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -300px;
+  right: -140px;
+  width: 720px;
+  height: 720px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-accent) 22%, transparent) 0%,
+    transparent 64%
+  );
+  pointer-events: none;
+}
+
+/* Fine grid texture, masked toward the scene */
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-border) 55%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-border) 55%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 62px 62px;
+  opacity: 0.3;
+  -webkit-mask-image: radial-gradient(120% 130% at 82% 18%, #000 0%, transparent 62%);
+  mask-image: radial-gradient(120% 130% at 82% 18%, #000 0%, transparent 62%);
+  pointer-events: none;
 }
 
 .heroContent {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.45rem;
   min-width: 0;
-  flex: 1 1 480px;
 }
 
 .heroEyebrow {
-  font-size: 0.68rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+  padding: 0.32rem 0.6rem;
+  background: var(--color-accent-bg);
+  border: 1px solid var(--color-accent-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
+  font-size: 0.66rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
 }
 
 .heroTitle {
-  font-size: clamp(1.35rem, 2.2vw, 1.6rem);
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  max-width: 13ch;
+  font-size: clamp(2.4rem, 4.4vw, 3.7rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
   color: var(--color-text-primary);
 }
 
+.heroName {
+  color: var(--color-accent);
+}
+
 .heroSubtitle {
-  max-width: 66ch;
-  font-size: var(--text-sm);
-  line-height: 1.6;
+  max-width: 50ch;
+  margin-top: 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
   color: var(--color-text-secondary);
 }
 
@@ -55,29 +121,541 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.625rem;
-  flex-shrink: 0;
+  margin-top: 1.6rem;
 }
 
-.heroMeta {
+.heroActions button {
+  min-height: 46px;
+  padding: 0 1.35rem;
+  font-size: 0.9rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.heroActions button:first-child {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 14px 30px -18px var(--color-accent);
+}
+
+.heroStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.625rem;
+  width: 100%;
+  max-width: 540px;
+  margin-top: 1.35rem;
+}
+
+.heroStat {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5);
-  margin-top: 0.5rem;
-  font-size: var(--text-xs);
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
+}
+
+.heroStatIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.heroStatConfirmed {
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+}
+
+.heroStatUnclear {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning-border);
+  color: var(--color-warning);
+}
+
+.heroStatMissing {
+  background: var(--color-info-bg);
+  border-color: var(--color-info-border);
+  color: var(--color-info);
+}
+
+.heroStatText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.heroStatText strong {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--color-text-primary);
+}
+
+.heroStatText span {
+  margin-top: 0.1rem;
+  font-size: 0.67rem;
+  line-height: 1.2;
   color: var(--color-text-secondary);
 }
 
-.heroMeta span {
-  display: inline-flex;
+/* ============================================================
+   3D document scene
+   ============================================================ */
+.heroScene {
+  position: relative;
+  z-index: 1;
+  display: flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: center;
+  min-height: 400px;
+  perspective: 1400px;
 }
 
-.heroMeta svg {
+.sceneStage {
+  --scene-scale: 1;
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 360px;
+  transform: translate3d(var(--scene-shift-x, 0), var(--scene-shift-y, 0), 0)
+    rotateX(var(--scene-tilt-x, 0deg)) rotateY(var(--scene-tilt-y, 0deg))
+    scale(var(--scene-scale));
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sceneHalo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 440px;
+  height: 440px;
+  transform: translate3d(-50%, -50%, -90px);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-accent) 24%, transparent) 0%,
+    transparent 62%
+  );
+  pointer-events: none;
+}
+
+.orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.orbitA {
+  width: min(420px, 96%);
+  height: 250px;
+  animation: orbitSpin 34s linear infinite;
+}
+
+.orbitB {
+  width: min(340px, 80%);
+  height: 200px;
+  border-color: color-mix(in srgb, var(--color-accent) 13%, transparent);
+  animation: orbitSpinReverse 46s linear infinite;
+}
+
+.orbitNode {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  background: var(--color-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--color-accent-bg);
+}
+
+.orbitNodeB {
+  top: auto;
+  bottom: -3px;
+  width: 5px;
+  height: 5px;
+  background: var(--color-warning);
+  box-shadow: 0 0 0 4px var(--color-warning-bg);
+}
+
+.sceneShadow {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 320px;
+  height: 52px;
+  transform: translateX(-50%) translateZ(-40px);
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--color-bg) 76%, #000) 0%,
+    transparent 70%
+  );
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.docStack {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 268px;
+  height: 340px;
+  margin: -170px 0 0 -134px;
+  animation: docFloat 9s ease-in-out infinite;
+}
+
+.docSheet {
+  position: absolute;
+  inset: -8px -16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.docSheetBack {
+  transform: translate(16px, 14px) rotate(4deg);
+  opacity: 0.38;
+}
+
+.docSheetMid {
+  transform: translate(8px, 7px) rotate(2deg);
+  opacity: 0.6;
+}
+
+.docCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex-shrink: 0;
+  width: 100%;
+  height: auto;
+  padding: 1rem 1.1rem;
+  background: linear-gradient(
+    165deg,
+    var(--color-surface-elevated) 0%,
+    var(--color-surface) 54%,
+    color-mix(in srgb, var(--color-surface) 72%, var(--color-bg)) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--color-accent) 24%, var(--color-border));
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 34px 60px -28px color-mix(in srgb, var(--color-bg) 74%, #000),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+  transform: perspective(1200px) rotateX(7deg) rotateY(-14deg) rotateZ(2deg);
+}
+
+.docTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.docBrand {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.docMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--color-accent-contrast);
+  background: var(--color-accent);
+  border-radius: var(--radius-sm);
+}
+
+.docMetaLabel {
+  display: block;
+  font-size: 0.54rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 
-/* ============ Statistics ============ */
+.docMetaStrong {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.docStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.4rem;
+  font-size: 0.56rem;
+  font-weight: 600;
+  color: var(--color-success);
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.docStatusDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.docTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.docSub {
+  font-size: 0.63rem;
+  color: var(--color-text-secondary);
+}
+
+.docMeterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.6rem;
+  color: var(--color-text-secondary);
+}
+
+.docMeterRow strong {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.docMeter {
+  height: 5px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-bg) 70%, var(--color-border));
+  border-radius: var(--radius-full);
+}
+
+.docMeterFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-accent-active), var(--color-accent-hover));
+  border-radius: inherit;
+}
+
+.docReqList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.1rem;
+}
+
+.docReq {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.66rem;
+  color: var(--color-text-secondary);
+}
+
+.docReq strong {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.docDot {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.docDotSuccess {
+  background: var(--color-success);
+  box-shadow: 0 0 0 3px var(--color-success-bg);
+}
+
+.docDotWarning {
+  background: var(--color-warning);
+  box-shadow: 0 0 0 3px var(--color-warning-bg);
+}
+
+.docDotInfo {
+  background: var(--color-info);
+  box-shadow: 0 0 0 3px var(--color-info-bg);
+}
+
+.docFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.docFooter strong {
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+/* Floating status chips */
+.floatChip {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 18px 34px -22px color-mix(in srgb, var(--color-bg) 72%, #000),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+  animation: chipFloat 7.5s ease-in-out infinite;
+}
+
+.floatChip svg {
+  flex-shrink: 0;
+}
+
+.floatChipText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.floatChipText strong {
+  font-size: 0.67rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.floatChipText span {
+  margin-top: 0.1rem;
+  font-size: 0.58rem;
+  color: var(--color-text-secondary);
+}
+
+.chipConfirmed {
+  top: -34px;
+  right: -30px;
+  animation-delay: -1.2s;
+}
+
+.chipConfirmed svg {
+  color: var(--color-success);
+}
+
+.chipUnclear {
+  top: -34px;
+  left: -36px;
+  animation-delay: -3.4s;
+}
+
+.chipUnclear svg {
+  color: var(--color-warning);
+}
+
+.chipQuestions {
+  right: -26px;
+  bottom: -44px;
+  animation-delay: -5.1s;
+}
+
+.chipQuestions svg {
+  color: var(--color-info);
+}
+
+/* Abstract requirement cubes */
+.geo {
+  --geo-size: 32px;
+  --geo-half: 16px;
+  position: absolute;
+  z-index: 3;
+  width: var(--geo-size);
+  height: var(--geo-size);
+  transform-style: preserve-3d;
+  transform: rotateX(-22deg) rotateY(-34deg);
+  animation: geoFloat 8.5s ease-in-out infinite;
+}
+
+.geoOne {
+  top: 156px;
+  left: 6px;
+}
+
+.geoTwo {
+  --geo-size: 24px;
+  --geo-half: 12px;
+  right: 4px;
+  bottom: 40px;
+  animation-delay: -4.2s;
+}
+
+.geoFace {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-accent) 44%, var(--color-surface-elevated)),
+    color-mix(in srgb, var(--color-accent) 16%, var(--color-surface))
+  );
+  border: 1px solid color-mix(in srgb, var(--color-accent) 32%, transparent);
+  border-radius: 2px;
+}
+
+.geoFront {
+  transform: translateZ(var(--geo-half));
+}
+
+.geoTop {
+  transform: rotateX(90deg) translateZ(var(--geo-half));
+  background: color-mix(in srgb, var(--color-accent) 52%, var(--color-surface-elevated));
+}
+
+.geoRight {
+  transform: rotateY(90deg) translateZ(var(--geo-half));
+  background: color-mix(in srgb, var(--color-accent) 22%, var(--color-bg));
+}
+
+/* ============================================================
+   Statistics
+   ============================================================ */
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -85,22 +663,49 @@
 }
 
 .statCard {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  min-height: 104px;
+  min-height: 112px;
   padding: var(--space-6);
+  overflow: hidden;
+  transition:
+    transform var(--transition-base),
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.statCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    130% 110% at 100% 0%,
+    color-mix(in srgb, var(--color-accent) 7%, transparent) 0%,
+    transparent 55%
+  );
+  pointer-events: none;
+}
+
+.statCard:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-lg);
 }
 
 .statIcon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 8px 18px -13px currentColor;
 }
 
 .tone_accent {
@@ -135,20 +740,22 @@
 }
 
 .statValue {
-  font-size: 1.75rem;
+  font-size: 2rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--color-text-primary);
   line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
 }
 
 .statLabel {
   font-size: 0.8rem;
-  color: var(--color-text-secondary);
   line-height: 1.4;
+  color: var(--color-text-secondary);
 }
 
-/* ============ Quick actions ============ */
+/* ============================================================
+   Quick actions
+   ============================================================ */
 .quickActions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -156,24 +763,30 @@
 }
 
 .quickActionCard {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 68px;
+  min-height: 78px;
   padding: var(--space-4) var(--space-5);
+  overflow: hidden;
+  text-align: left;
+  color: var(--color-text-primary);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  text-align: left;
-  color: var(--color-text-primary);
   transition:
-    border-color var(--transition-fast),
-    background-color var(--transition-fast);
+    transform var(--transition-base),
+    border-color var(--transition-base),
+    background-color var(--transition-base),
+    box-shadow var(--transition-base);
 }
 
 .quickActionCard:hover {
-  border-color: var(--color-accent-border);
+  transform: translateY(-2px);
   background: var(--color-surface-elevated);
+  border-color: var(--color-accent-border);
+  box-shadow: var(--shadow-md);
 }
 
 .quickActionText {
@@ -200,17 +813,43 @@
 }
 
 .quickActionIcon {
-  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
+  color: var(--color-accent);
+  background: var(--color-accent-bg);
+  border: 1px solid var(--color-accent-border);
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.quickActionCard:hover .quickActionIcon {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
 }
 
 .quickActionArrow {
+  flex-shrink: 0;
   margin-left: auto;
   color: var(--color-text-muted);
-  flex-shrink: 0;
+  transition:
+    transform var(--transition-base),
+    color var(--transition-base);
 }
 
-/* ============ Main content ============ */
+.quickActionCard:hover .quickActionArrow {
+  color: var(--color-accent);
+  transform: translateX(3px);
+}
+
+/* ============================================================
+   Main content
+   ============================================================ */
 .contentGrid {
   display: grid;
   grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
@@ -227,6 +866,9 @@
 .recentProjectsCard,
 .activityCard {
   padding: var(--space-6);
+  box-shadow:
+    var(--shadow-xs),
+    0 20px 44px -38px color-mix(in srgb, var(--color-bg) 70%, #000);
 }
 
 .sectionHeader {
@@ -238,15 +880,16 @@
 }
 
 .sectionHeader h2 {
-  font-size: var(--text-base);
+  font-size: 1.02rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--color-text-primary);
 }
 
 .sectionHeader p {
+  margin-top: 0.18rem;
   font-size: var(--text-xs);
   color: var(--color-text-secondary);
-  margin-top: 0.15rem;
 }
 
 .sectionLink {
@@ -259,8 +902,16 @@
   white-space: nowrap;
 }
 
+.sectionLink svg {
+  transition: transform var(--transition-fast);
+}
+
 .sectionLink:hover {
   color: var(--color-accent-hover);
+}
+
+.sectionLink:hover svg {
+  transform: translateX(2px);
 }
 
 .projectList {
@@ -275,14 +926,23 @@
   justify-content: space-between;
   gap: var(--space-5);
   padding: var(--space-4) var(--space-5);
+  background: linear-gradient(
+    120deg,
+    var(--color-bg) 0%,
+    color-mix(in srgb, var(--color-surface) 32%, var(--color-bg)) 100%
+  );
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-bg);
-  transition: border-color var(--transition-fast);
+  transition:
+    transform var(--transition-base),
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
 }
 
 .projectRow:hover {
-  border-color: var(--color-border-hover);
+  transform: translateY(-1px);
+  border-color: var(--color-accent-border);
+  box-shadow: var(--shadow-sm);
 }
 
 .projectMain {
@@ -309,10 +969,10 @@
 }
 
 .projectPreview {
-  font-size: 0.8rem;
-  color: var(--color-text-secondary);
   margin-bottom: 0.55rem;
+  font-size: 0.8rem;
   line-height: 1.55;
+  color: var(--color-text-secondary);
 }
 
 .projectMeta {
@@ -323,7 +983,9 @@
   color: var(--color-text-muted);
 }
 
-/* ============ Insights & activity ============ */
+/* ============================================================
+   Insights & activity
+   ============================================================ */
 .insightsList {
   display: flex;
   flex-direction: column;
@@ -336,9 +998,21 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding: 0.8rem var(--space-4);
-  background: var(--color-bg);
+  background: linear-gradient(
+    120deg,
+    var(--color-bg) 0%,
+    color-mix(in srgb, var(--color-surface) 26%, var(--color-bg)) 100%
+  );
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.insightRow:hover {
+  transform: translateX(2px);
+  border-color: var(--color-accent-border);
 }
 
 .insightLabel {
@@ -349,7 +1023,7 @@
 .insightValue {
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--color-accent);
   text-align: right;
 }
 
@@ -369,10 +1043,11 @@
 .activityDot {
   width: 6px;
   height: 6px;
-  border-radius: var(--radius-full);
-  background: var(--color-accent);
   margin-top: 0.45rem;
   flex-shrink: 0;
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 4px var(--color-accent-bg);
 }
 
 .activityBody {
@@ -384,9 +1059,9 @@
 
 .activityTitle {
   font-size: 0.84rem;
+  font-weight: 500;
   line-height: 1.45;
   color: var(--color-text-primary);
-  font-weight: 500;
 }
 
 .activityTitle:hover {
@@ -403,7 +1078,86 @@
   color: var(--color-text-muted);
 }
 
-/* ============ Responsive ============ */
+/* ============================================================
+   Motion
+   ============================================================ */
+@keyframes docFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes chipFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(-0.6deg);
+  }
+}
+
+@keyframes geoFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(-22deg) rotateY(-34deg);
+  }
+  50% {
+    transform: translate3d(0, -9px, 0) rotateX(-22deg) rotateY(-52deg);
+  }
+}
+
+@keyframes orbitSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(-18deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(342deg);
+  }
+}
+
+@keyframes orbitSpinReverse {
+  from {
+    transform: translate(-50%, -50%) rotate(24deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(-336deg);
+  }
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 1180px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    min-height: 0;
+    padding: 2.5rem;
+  }
+
+  .heroContent {
+    max-width: 660px;
+  }
+
+  .heroScene {
+    min-height: 340px;
+  }
+
+  .sceneStage {
+    --scene-scale: 0.9;
+    height: 330px;
+  }
+
+  .floatChip {
+    display: none;
+  }
+}
+
 @media (max-width: 1200px) {
   .statsGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -418,8 +1172,15 @@
 
 @media (max-width: 768px) {
   .hero {
-    padding: var(--space-5) var(--space-4);
-    align-items: flex-start;
+    padding: 2rem 1.25rem;
+  }
+
+  .heroTitle {
+    font-size: clamp(2.1rem, 9vw, 2.9rem);
+  }
+
+  .heroSubtitle {
+    font-size: 0.9rem;
   }
 
   .heroActions {
@@ -428,6 +1189,37 @@
 
   .heroActions button {
     flex: 1;
+  }
+
+  .heroStats {
+    max-width: none;
+  }
+
+  .heroStat {
+    gap: 0.45rem;
+    padding: 0.55rem 0.5rem;
+  }
+
+  .heroStatIcon {
+    width: 27px;
+    height: 27px;
+  }
+
+  .heroStatText strong {
+    font-size: 0.95rem;
+  }
+
+  .heroStatText span {
+    font-size: 0.62rem;
+  }
+
+  .heroScene {
+    min-height: 330px;
+  }
+
+  .sceneStage {
+    --scene-scale: 0.84;
+    height: 330px;
   }
 
   .projectRow {
@@ -439,5 +1231,35 @@
 @media (max-width: 560px) {
   .statsGrid {
     grid-template-columns: 1fr;
+  }
+
+  .heroScene {
+    min-height: 300px;
+  }
+
+  .sceneStage {
+    --scene-scale: 0.86;
+    height: 300px;
+  }
+
+  .floatChip,
+  .geo {
+    display: none;
+  }
+
+  .orbitA {
+    width: 300px;
+    height: 190px;
+  }
+
+  .orbitB {
+    width: 250px;
+    height: 150px;
+  }
+
+  .docStack {
+    width: 248px;
+    height: 288px;
+    margin: -144px 0 0 -124px;
   }
 }

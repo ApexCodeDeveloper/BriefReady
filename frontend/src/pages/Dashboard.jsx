@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchUserProjectsWithAnalyses } from '../services/projects';
@@ -38,6 +38,8 @@ export function Dashboard() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const heroRef = useRef(null);
+  const parallaxFrame = useRef(0);
 
   async function loadDashboard() {
     if (!user) return;
@@ -56,6 +58,8 @@ export function Dashboard() {
   useEffect(() => {
     loadDashboard();
   }, [user]);
+
+  useEffect(() => () => cancelAnimationFrame(parallaxFrame.current), []);
 
   const stats = useMemo(() => {
     let analysed = 0;
@@ -167,39 +171,226 @@ export function Dashboard() {
   ];
 
   const recentProjects = projects.slice(0, 5);
+  const featuredProject = projects[0];
+  const readiness = stats.clarityRate !== null ? `${stats.clarityRate}%` : '—';
+  const readinessWidth = stats.clarityRate ?? 0;
+
+  const handleHeroPointerMove = (event) => {
+    if (event.pointerType && event.pointerType !== 'mouse') return;
+    if (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    const node = heroRef.current;
+    if (!node) return;
+
+    const rect = node.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+
+    cancelAnimationFrame(parallaxFrame.current);
+    parallaxFrame.current = requestAnimationFrame(() => {
+      node.style.setProperty('--scene-tilt-x', `${(-y * 5).toFixed(2)}deg`);
+      node.style.setProperty('--scene-tilt-y', `${(x * 7).toFixed(2)}deg`);
+      node.style.setProperty('--scene-shift-x', `${(x * 10).toFixed(2)}px`);
+      node.style.setProperty('--scene-shift-y', `${(y * 8).toFixed(2)}px`);
+    });
+  };
+
+  const resetHeroParallax = () => {
+    const node = heroRef.current;
+    if (!node) return;
+    cancelAnimationFrame(parallaxFrame.current);
+    node.style.setProperty('--scene-tilt-x', '0deg');
+    node.style.setProperty('--scene-tilt-y', '0deg');
+    node.style.setProperty('--scene-shift-x', '0px');
+    node.style.setProperty('--scene-shift-y', '0px');
+  };
 
   return (
     <div className={styles.page}>
-      <section className={styles.hero}>
+      <section
+        className={styles.hero}
+        ref={heroRef}
+        onPointerMove={handleHeroPointerMove}
+        onPointerLeave={resetHeroParallax}
+        onPointerCancel={resetHeroParallax}
+      >
         <div className={styles.heroContent}>
-          <span className={styles.heroEyebrow}>Workspace overview</span>
+          <span className={styles.heroEyebrow}>
+            <Sparkles size={12} />
+            Workspace overview
+          </span>
 
-          <h1 className={styles.heroTitle}>Welcome back, {displayName}</h1>
+          <h1 className={styles.heroTitle}>
+            Welcome back,
+            <br />
+            <span className={styles.heroName}>{displayName}.</span>
+          </h1>
 
           <p className={styles.heroSubtitle}>
-            Track requirement clarity across your client projects and move from first contact to a
-            signed-off brief.
+            Turn scattered client requests into a clear, evidence-backed brief — with every
+            requirement confirmed, questioned, or flagged before it reaches delivery.
           </p>
 
-          <div className={styles.heroMeta}>
-            <span>
-              <CheckCircle2 size={13} /> {stats.confirmed} confirmed requirements
-            </span>
-            <span>
-              <Clock size={13} /> {stats.awaiting} awaiting analysis
-            </span>
+          <div className={styles.heroActions}>
+            <Button variant="primary" size="lg" onClick={() => navigate('/analyze')}>
+              <Sparkles size={16} />
+              New Analysis
+            </Button>
+            <Button variant="outline" size="lg" onClick={() => navigate('/projects')}>
+              <FolderKanban size={16} />
+              Browse Projects
+            </Button>
+          </div>
+
+          <div className={styles.heroStats} aria-label="Requirement status">
+            <div className={styles.heroStat}>
+              <span className={`${styles.heroStatIcon} ${styles.heroStatConfirmed}`}>
+                <CheckCircle2 size={15} />
+              </span>
+              <span className={styles.heroStatText}>
+                <strong>{stats.confirmed}</strong>
+                <span>Confirmed</span>
+              </span>
+            </div>
+            <div className={styles.heroStat}>
+              <span className={`${styles.heroStatIcon} ${styles.heroStatUnclear}`}>
+                <AlertTriangle size={15} />
+              </span>
+              <span className={styles.heroStatText}>
+                <strong>{stats.unclear}</strong>
+                <span>Unclear</span>
+              </span>
+            </div>
+            <div className={styles.heroStat}>
+              <span className={`${styles.heroStatIcon} ${styles.heroStatMissing}`}>
+                <HelpCircle size={15} />
+              </span>
+              <span className={styles.heroStatText}>
+                <strong>{stats.missing}</strong>
+                <span>Missing</span>
+              </span>
+            </div>
           </div>
         </div>
 
-        <div className={styles.heroActions}>
-          <Button variant="primary" size="md" onClick={() => navigate('/analyze')}>
-            <Sparkles size={15} />
-            New Analysis
-          </Button>
-          <Button variant="outline" size="md" onClick={() => navigate('/projects')}>
-            <FolderKanban size={15} />
-            Browse Projects
-          </Button>
+        <div className={styles.heroScene} aria-hidden="true">
+          <div className={styles.sceneStage}>
+            <div className={styles.sceneHalo} />
+
+            <div className={`${styles.orbit} ${styles.orbitA}`}>
+              <span className={styles.orbitNode} />
+            </div>
+            <div className={`${styles.orbit} ${styles.orbitB}`}>
+              <span className={`${styles.orbitNode} ${styles.orbitNodeB}`} />
+            </div>
+
+            <div className={styles.sceneShadow} />
+
+            <div className={styles.docStack}>
+              <div className={`${styles.docSheet} ${styles.docSheetBack}`} />
+              <div className={`${styles.docSheet} ${styles.docSheetMid}`} />
+
+              <article className={styles.docCard}>
+                <div className={styles.docTop}>
+                  <div className={styles.docBrand}>
+                    <span className={styles.docMark}>BR</span>
+                    <div>
+                      <span className={styles.docMetaLabel}>Requirement brief</span>
+                      <span className={styles.docMetaStrong}>Client workspace</span>
+                    </div>
+                  </div>
+                  <span className={styles.docStatus}>
+                    <span className={styles.docStatusDot} />
+                    {stats.analysed > 0 ? 'Live brief' : 'Draft'}
+                  </span>
+                </div>
+
+                <div className={styles.docTitle}>
+                  {featuredProject?.title || 'Client requirement brief'}
+                </div>
+                <div className={styles.docSub}>
+                  {stats.total > 0
+                    ? `${stats.analysed} of ${stats.total} projects analysed`
+                    : 'Awaiting first analysis'}
+                </div>
+
+                <div className={styles.docMeterRow}>
+                  <span>Brief readiness</span>
+                  <strong>{readiness}</strong>
+                </div>
+                <div className={styles.docMeter}>
+                  <span
+                    className={styles.docMeterFill}
+                    style={{ width: `${readinessWidth}%` }}
+                  />
+                </div>
+
+                <div className={styles.docReqList}>
+                  <div className={styles.docReq}>
+                    <span className={`${styles.docDot} ${styles.docDotSuccess}`} />
+                    <span>Confirmed</span>
+                    <strong>{stats.confirmed}</strong>
+                  </div>
+                  <div className={styles.docReq}>
+                    <span className={`${styles.docDot} ${styles.docDotWarning}`} />
+                    <span>Needs clarity</span>
+                    <strong>{stats.unclear}</strong>
+                  </div>
+                  <div className={styles.docReq}>
+                    <span className={`${styles.docDot} ${styles.docDotInfo}`} />
+                    <span>Missing detail</span>
+                    <strong>{stats.missing}</strong>
+                  </div>
+                </div>
+
+                <div className={styles.docFooter}>
+                  <span>Prepared for sign-off</span>
+                  <strong>{stats.analysed > 0 ? 'Analysed' : 'Draft'}</strong>
+                </div>
+              </article>
+            </div>
+
+            <div className={`${styles.geo} ${styles.geoOne}`}>
+              <span className={`${styles.geoFace} ${styles.geoFront}`} />
+              <span className={`${styles.geoFace} ${styles.geoTop}`} />
+              <span className={`${styles.geoFace} ${styles.geoRight}`} />
+            </div>
+
+            <div className={`${styles.geo} ${styles.geoTwo}`}>
+              <span className={`${styles.geoFace} ${styles.geoFront}`} />
+              <span className={`${styles.geoFace} ${styles.geoTop}`} />
+              <span className={`${styles.geoFace} ${styles.geoRight}`} />
+            </div>
+
+            <div className={`${styles.floatChip} ${styles.chipConfirmed}`}>
+              <CheckCircle2 size={15} />
+              <div className={styles.floatChipText}>
+                <strong>Brief validated</strong>
+                <span>{stats.confirmed} confirmed requirements</span>
+              </div>
+            </div>
+
+            <div className={`${styles.floatChip} ${styles.chipUnclear}`}>
+              <AlertTriangle size={15} />
+              <div className={styles.floatChipText}>
+                <strong>Needs clarity</strong>
+                <span>{stats.unclear} requirements to review</span>
+              </div>
+            </div>
+
+            <div className={`${styles.floatChip} ${styles.chipQuestions}`}>
+              <MessageSquareMore size={15} />
+              <div className={styles.floatChipText}>
+                <strong>Client questions</strong>
+                <span>{stats.questions} open threads</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -223,7 +414,9 @@ export function Dashboard() {
           className={styles.quickActionCard}
           onClick={() => navigate('/analyze')}
         >
-          <Sparkles size={17} className={styles.quickActionIcon} />
+          <span className={styles.quickActionIcon}>
+            <Sparkles size={18} />
+          </span>
           <div className={styles.quickActionText}>
             <strong>New Analysis</strong>
             <span>Analyse a client message</span>
@@ -236,7 +429,9 @@ export function Dashboard() {
           className={styles.quickActionCard}
           onClick={() => navigate('/projects')}
         >
-          <FolderKanban size={17} className={styles.quickActionIcon} />
+          <span className={styles.quickActionIcon}>
+            <FolderKanban size={18} />
+          </span>
           <div className={styles.quickActionText}>
             <strong>All Projects</strong>
             <span>Search, filter & manage</span>
@@ -249,7 +444,9 @@ export function Dashboard() {
           className={styles.quickActionCard}
           onClick={() => navigate('/briefs')}
         >
-          <FileText size={17} className={styles.quickActionIcon} />
+          <span className={styles.quickActionIcon}>
+            <FileText size={18} />
+          </span>
           <div className={styles.quickActionText}>
             <strong>Project Briefs</strong>
             <span>Edit, copy & export PDF</span>
@@ -262,7 +459,9 @@ export function Dashboard() {
           className={styles.quickActionCard}
           onClick={() => navigate('/questions')}
         >
-          <MessageSquareMore size={17} className={styles.quickActionIcon} />
+          <span className={styles.quickActionIcon}>
+            <MessageSquareMore size={18} />
+          </span>
           <div className={styles.quickActionText}>
             <strong>Client Questions</strong>
             <span>Review open clarifications</span>
