@@ -2,15 +2,19 @@
   position: sticky;
   top: 0;
   height: 100svh;
-  width: var(--sidebar-width);
+  width: var(--sidebar-expanded-width, var(--sidebar-width));
   flex-shrink: 0;
   z-index: 100;
-  transition: width var(--transition-base), transform var(--transition-base);
+  transition:
+    width var(--transition-base),
+    padding var(--transition-base),
+    transform var(--transition-base);
   padding: 0 var(--space-4);
 }
 
 .sidebarWrapper.collapsed {
   width: var(--sidebar-collapsed-width);
+  padding: 0 var(--space-2);
 }
 
 .sidebarWrapper.mobileOpen {
@@ -25,6 +29,7 @@
   background: var(--color-sidebar);
   border-right: 1px solid var(--color-border);
   padding: var(--space-3) 0;
+  overflow: hidden;
 }
 
 .brand {
@@ -144,6 +149,7 @@
 }
 
 .navItem {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -152,7 +158,10 @@
   color: var(--color-text-secondary);
   font-size: 0.875rem;
   font-weight: 500;
-  transition: all var(--transition-fast);
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -166,7 +175,6 @@
   background: var(--color-accent-bg);
   color: var(--color-accent);
   font-weight: 600;
-  margin: 0 var(--space-2);
   border-radius: var(--radius-full);
   padding: var(--space-2) var(--space-3);
 }
@@ -174,11 +182,11 @@
 .navItem.active::before {
   content: "";
   position: absolute;
-  left: 0;
+  left: calc(var(--space-2) * -1);
   top: 50%;
   transform: translateY(-50%);
-  width: 3px;
-  height: 20px;
+  width: 2px;
+  height: 18px;
   background: var(--color-accent);
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
@@ -197,26 +205,78 @@
   flex: 1;
 }
 
+/* ============ Collapsed rail ============ */
 .collapsed .brand {
   justify-content: center;
-  padding: var(--space-2) var(--space-1);
-  flex-direction: column;
-  height: auto;
   gap: var(--space-1);
+  height: var(--header-height);
+  padding: 0;
 }
 
-.collapsed .navItem {
+.collapsed .brandLink {
+  gap: 0;
+}
+
+.collapsed .brandMark {
+  width: 28px;
+  height: 28px;
+  font-size: 0.68rem;
+}
+
+.collapsed .toggleBtn {
+  padding: 2px;
+}
+
+.collapsed .nav {
+  padding: var(--space-4) 0;
+}
+
+.collapsed .sectionGroup {
+  margin-bottom: var(--space-4);
+}
+
+.collapsed .sectionItems {
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.collapsed .navItem,
+.collapsed .navItem.active {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto;
+  padding: 0;
   justify-content: center;
-  padding: var(--space-1_5);
+  border-radius: var(--radius-md);
+}
+
+.collapsed .navItem.active::before {
+  display: none;
+}
+
+.collapsed .userSection {
+  align-items: center;
+  padding: var(--space-3) 0;
 }
 
 .collapsed .userInfo {
   justify-content: center;
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+.collapsed .userAvatar {
+  width: 34px;
+  height: 34px;
 }
 
 .collapsed .logoutBtn {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto;
+  padding: 0;
   justify-content: center;
-  padding: var(--space-1_5);
+  border-radius: var(--radius-md);
 }
 
 .userSection {
@@ -300,6 +360,45 @@
   display: none;
 }
 
+/* ============ Resize handle ============ */
+.resizeGripper {
+  position: absolute;
+  top: 0;
+  right: calc(var(--space-4) - 6px);
+  width: 12px;
+  height: 100%;
+  z-index: 3;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resizeGripper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 100%;
+  transform: translateX(-50%);
+  background: transparent;
+  transition: background var(--transition-fast);
+}
+
+.resizeGripper:hover::after,
+.resizeGripper:focus-visible::after,
+:global(body.is-resizing-sidebar) .resizeGripper::after {
+  background: var(--color-accent);
+}
+
+.sidebarWrapper.collapsed .resizeGripper {
+  display: none;
+}
+
+:global(body.is-resizing-sidebar) .sidebarWrapper {
+  transition: none;
+}
+
 @media (max-width: 768px) {
   .sidebarWrapper {
     position: fixed;
@@ -319,7 +418,7 @@
   }
 
   .toggleBtn {
-    display: inline-flex;
+    display: none;
   }
 
   .mobileCloseBtn {
@@ -332,5 +431,9 @@
     inset: 0;
     background: rgba(0, 0, 0, 0.55);
     z-index: 99;
+  }
+
+  .resizeGripper {
+    display: none;
   }
 }

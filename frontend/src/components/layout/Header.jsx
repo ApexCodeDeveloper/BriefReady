@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { fetchUserProjectsWithAnalyses } from '../../services/projects';
-import { Menu, Search, User, HelpCircle, Settings, LogOut, Plus, Bell } from 'lucide-react';
+import { Menu, Search, User, HelpCircle, Settings, LogOut, Plus, Bell, Sun, Moon } from 'lucide-react';
 import styles from './Header.module.css';
 
-export function Header({ onMobileMenuOpen, user }) {
+export function Header({ onMobileMenuOpen, user, theme = 'dark', onToggleTheme }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [recentItems, setRecentItems] = useState([]);
@@ -122,6 +122,16 @@ export function Header({ onMobileMenuOpen, user }) {
             title="Help & Support"
           >
             <HelpCircle size={18} />
+          </button>
+
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={onToggleTheme}
+            aria-label="Toggle theme"
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          >
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
 
           <div className={styles.dropdownWrap}>

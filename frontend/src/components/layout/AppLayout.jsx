@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { useAuth } from '../../contexts/AuthContext';
+import { useScrollReveal } from '../../hooks/useScrollReveal';
 import styles from './Layout.module.css';
 
 export function AppLayout() {
@@ -10,16 +11,17 @@ export function AppLayout() {
     () => localStorage.getItem('briefready_sidebar_collapsed') === 'true',
   );
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('briefready_theme') || 'dark');
   const { user } = useAuth();
+  const location = useLocation();
+  const pageContainerRef = useRef(null);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('briefready_theme');
-    if (savedTheme === 'light' || savedTheme === 'dark') {
-      document.documentElement.setAttribute('data-theme', savedTheme);
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-    }
-  }, []);
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('briefready_theme', theme);
+  }, [theme]);
+
+  useScrollReveal(pageContainerRef, location.pathname);
 
   const handleToggleCollapse = () => {
     setCollapsed((prev) => {
@@ -27,6 +29,10 @@ export function AppLayout() {
       localStorage.setItem('briefready_sidebar_collapsed', String(next));
       return next;
     });
+  };
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   return (
@@ -39,9 +45,14 @@ export function AppLayout() {
         onCloseMobile={() => setMobileOpen(false)}
       />
       <div className={styles.mainWrapper}>
-        <Header user={user} onMobileMenuOpen={() => setMobileOpen((prev) => !prev)} />
+        <Header
+          user={user}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          onMobileMenuOpen={() => setMobileOpen((prev) => !prev)}
+        />
         <main className={styles.main}>
-          <div className={styles.pageContainer}>
+          <div className={styles.pageContainer} ref={pageContainerRef}>
             <Outlet />
           </div>
         </main>
