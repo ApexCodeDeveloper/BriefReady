@@ -34,6 +34,11 @@ export function Login() {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
+        <div className={styles.brand}>
+          <span className={styles.brandMark}>BR</span>
+          <span className={styles.brandText}>BriefReady</span>
+        </div>
+
         <div className={styles.header}>
           <h1>Welcome back</h1>
           <p>Sign in to your BriefReady account</p>
@@ -47,30 +52,36 @@ export function Login() {
             </div>
           )}
 
-          <div className={styles.field}>
-            <label>Email address</label>
-            <Mail size={18} className={styles.fieldIcon} />
-            <input
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-            />
+          <div className={styles.fieldGroup}>
+            <label htmlFor="login-email">Email address</label>
+            <div className={styles.field}>
+              <Mail size={17} className={styles.fieldIcon} />
+              <input
+                id="login-email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+              />
+            </div>
           </div>
 
-          <div className={styles.field}>
-            <label>Password</label>
-            <Lock size={18} className={styles.fieldIcon} />
-            <input
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-            />
+          <div className={styles.fieldGroup}>
+            <label htmlFor="login-password">Password</label>
+            <div className={styles.field}>
+              <Lock size={17} className={styles.fieldIcon} />
+              <input
+                id="login-password"
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+              />
+            </div>
           </div>
 
           <button type="submit" className={styles.submitBtn} disabled={loading}>

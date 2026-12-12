@@ -171,70 +171,35 @@ export function Dashboard() {
   return (
     <div className={styles.page}>
       <section className={styles.hero}>
-        <div className={styles.heroBackdrop} aria-hidden="true" />
-
         <div className={styles.heroContent}>
-          <span className={styles.heroEyebrow}>
-            <Sparkles size={13} />
-            BriefReady workspace
-          </span>
+          <span className={styles.heroEyebrow}>Workspace overview</span>
 
-          <h1 className={styles.heroTitle}>
-            Turn messy client requests into
-            <span className={styles.heroHighlight}> clear, evidence-backed briefs</span>
-          </h1>
+          <h1 className={styles.heroTitle}>Welcome back, {displayName}</h1>
 
           <p className={styles.heroSubtitle}>
-            Welcome back, {displayName}. Sort every request into confirmed, unclear, and missing
-            requirements — then ship a brief your client can sign off with confidence.
+            Track requirement clarity across your client projects and move from first contact to a
+            signed-off brief.
           </p>
-
-          <div className={styles.heroActions}>
-            <Button variant="primary" size="lg" onClick={() => navigate('/analyze')}>
-              <Sparkles size={16} />
-              Start New Analysis
-            </Button>
-            <Button variant="outline" size="lg" onClick={() => navigate('/projects')}>
-              <FolderKanban size={16} />
-              Browse Projects
-            </Button>
-          </div>
 
           <div className={styles.heroMeta}>
             <span>
-              <CheckCircle2 size={14} /> {stats.confirmed} confirmed requirements
+              <CheckCircle2 size={13} /> {stats.confirmed} confirmed requirements
             </span>
             <span>
-              <Clock size={14} /> {stats.awaiting} awaiting analysis
+              <Clock size={13} /> {stats.awaiting} awaiting analysis
             </span>
           </div>
         </div>
 
-        <div className={styles.heroVisual} aria-hidden="true">
-          <div className={styles.heroCore}>
-            <Sparkles size={30} />
-          </div>
-          <div className={`${styles.heroChip} ${styles.heroChipConfirmed}`}>
-            <CheckCircle2 size={16} />
-            <div>
-              <strong>{stats.confirmed}</strong>
-              <span>Confirmed</span>
-            </div>
-          </div>
-          <div className={`${styles.heroChip} ${styles.heroChipUnclear}`}>
-            <AlertTriangle size={16} />
-            <div>
-              <strong>{stats.unclear}</strong>
-              <span>Unclear</span>
-            </div>
-          </div>
-          <div className={`${styles.heroChip} ${styles.heroChipMissing}`}>
-            <HelpCircle size={16} />
-            <div>
-              <strong>{stats.missing}</strong>
-              <span>Missing</span>
-            </div>
-          </div>
+        <div className={styles.heroActions}>
+          <Button variant="primary" size="md" onClick={() => navigate('/analyze')}>
+            <Sparkles size={15} />
+            New Analysis
+          </Button>
+          <Button variant="outline" size="md" onClick={() => navigate('/projects')}>
+            <FolderKanban size={15} />
+            Browse Projects
+          </Button>
         </div>
       </section>
 

@@ -5,8 +5,7 @@
   height: var(--header-height);
   background: var(--color-sidebar);
   border-bottom: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-  padding: 0 var(--space-4);
+  padding: 0;
 }
 
 .container {
@@ -14,7 +13,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--space-4);
+  padding: 0 2.5rem;
   max-width: var(--max-width-content);
   margin: 0 auto;
   width: 100%;
@@ -38,11 +37,11 @@
   width: 32px;
   height: 32px;
   border-radius: var(--radius-md);
-  background: var(--gradient-primary);
-  color: var(--color-text-inverse);
-  font-size: 0.75rem;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -50,10 +49,10 @@
 }
 
 .brandText {
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  font-weight: 600;
   color: var(--color-text-primary);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 
 .menuBtn {
@@ -101,14 +100,16 @@
 
 .searchInput {
   width: 100%;
-  padding: var(--space-2) var(--space-3) var(--space-2) 2.25rem;
+  padding: 0.45rem var(--space-3) 0.45rem 2.25rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg);
   color: var(--color-text-primary);
   font-size: 0.82rem;
   outline: none;
-  transition: border-color var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .searchInput:focus {
@@ -137,31 +138,29 @@
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
-  border: none;
-  background: var(--gradient-primary);
-  color: var(--color-text-inverse);
+  border: 1px solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
   font-size: 0.82rem;
   font-weight: 600;
-  transition: all var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .newAnalysisBtn:hover:not(:disabled) {
   background: var(--color-accent-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--glow-accent);
+  border-color: var(--color-accent-hover);
 }
 
 .newAnalysisBtn:active:not(:disabled) {
-  transform: translateY(0);
+  background: var(--color-accent-active);
+  border-color: var(--color-accent-active);
 }
 
 .newAnalysisBtn:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
-}
-
-.newAnalysisBtn:focus-visible:not(:disabled) {
-  box-shadow: var(--glow-accent);
 }
 
 .iconBtn {
@@ -192,7 +191,7 @@
   padding: var(--space-1_5) var(--space-2) var(--space-1_5) var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   color: var(--color-text-secondary);
   font-size: 0.78rem;
   font-weight: 500;
@@ -200,14 +199,14 @@
 }
 
 .userMenuTrigger:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-border-hover);
   color: var(--color-text-primary);
 }
 
 .userAvatar {
   width: 28px;
   height: 28px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   background: var(--color-accent-bg);
   color: var(--color-accent);
   display: flex;
@@ -313,9 +312,15 @@
   color: var(--color-text-primary);
 }
 
+@media (max-width: 1024px) {
+  .container {
+    padding: 0 1.75rem;
+  }
+}
+
 @media (max-width: 768px) {
   .container {
-    padding: 0 var(--space-3);
+    padding: 0 1rem;
   }
 
   .menuBtn,

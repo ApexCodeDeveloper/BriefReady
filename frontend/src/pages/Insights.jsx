@@ -117,21 +117,21 @@ export function Insights() {
           <div className={styles.gridCards}>
             <Card className={styles.cardPad}>
               <span className={styles.muted}>Projects analysed</span>
-              <h2 style={{ fontSize: '1.65rem', marginTop: '0.25rem' }}>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.02em', marginTop: '0.25rem' }}>
                 {metrics.analysed} / {metrics.totalProjects}
               </h2>
             </Card>
             <Card className={styles.cardPad}>
               <span className={styles.muted}>Confirmed requirements</span>
-              <h2 style={{ fontSize: '1.65rem', marginTop: '0.25rem' }}>{metrics.confirmed}</h2>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.02em', marginTop: '0.25rem' }}>{metrics.confirmed}</h2>
             </Card>
             <Card className={styles.cardPad}>
               <span className={styles.muted}>Unclear requirements</span>
-              <h2 style={{ fontSize: '1.65rem', marginTop: '0.25rem' }}>{metrics.unclear}</h2>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.02em', marginTop: '0.25rem' }}>{metrics.unclear}</h2>
             </Card>
             <Card className={styles.cardPad}>
               <span className={styles.muted}>Missing information items</span>
-              <h2 style={{ fontSize: '1.65rem', marginTop: '0.25rem' }}>{metrics.missing}</h2>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.02em', marginTop: '0.25rem' }}>{metrics.missing}</h2>
             </Card>
           </div>
 

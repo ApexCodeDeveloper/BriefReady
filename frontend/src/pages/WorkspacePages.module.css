@@ -1,7 +1,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 .pageHeader {
@@ -10,7 +10,7 @@
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  padding-bottom: 1.25rem;
+  padding-bottom: 1.1rem;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -24,14 +24,16 @@
 }
 
 .pageHeader p {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
+  max-width: 70ch;
+  line-height: 1.55;
 }
 
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.65rem;
   align-items: center;
 }
 
@@ -43,7 +45,7 @@
 
 .searchIcon {
   position: absolute;
-  left: 0.85rem;
+  left: 0.75rem;
   top: 50%;
   transform: translateY(-50%);
   color: var(--color-text-muted);
@@ -54,39 +56,48 @@
 .select {
   width: 100%;
   height: 38px;
-  padding: 0 0.85rem;
+  padding: 0 0.75rem;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--color-bg);
   color: var(--color-text-primary);
   font-size: 0.85rem;
   outline: none;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .textarea {
   width: 100%;
-  padding: 0.65rem 0.85rem;
+  padding: 0.6rem 0.75rem;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--color-bg);
   color: var(--color-text-primary);
   font-size: 0.85rem;
   outline: none;
   resize: vertical;
   line-height: 1.55;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .inputWithIcon {
-  padding-left: 2.4rem;
+  padding-left: 2.25rem;
 }
 
 .input:focus,
 .select:focus,
 .textarea:focus {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 2px var(--color-accent-bg);
+  box-shadow: 0 0 0 3px var(--color-accent-bg);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--color-text-muted);
 }
 
 .selectCompact {
@@ -96,18 +107,18 @@
 
 .gridCards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
 }
 
 .cardPad {
-  padding: 1.25rem 1.5rem;
+  padding: 1.25rem;
 }
 
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-3);
 }
 
 .stackSm {
@@ -132,7 +143,7 @@
 }
 
 .muted {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
 
@@ -144,7 +155,7 @@
 .splitLayout {
   display: grid;
   grid-template-columns: 280px 1fr;
-  gap: 1.25rem;
+  gap: var(--space-4);
   align-items: start;
 }
 
@@ -153,20 +164,22 @@
   flex-direction: column;
   gap: 0.25rem;
   width: 100%;
-  padding: 0.75rem;
-  border-radius: 8px;
+  padding: 0.7rem 0.75rem;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-bg);
   text-align: left;
-  transition: border-color var(--transition-fast), background var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .listBtn:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-border-hover);
 }
 
 .listBtnActive {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-border);
   background: var(--color-accent-bg);
 }
 
@@ -181,21 +194,21 @@
 }
 
 .bannerSuccess {
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
   background: var(--color-success-bg);
   color: var(--color-success);
-  font-size: 0.85rem;
-  border: 1px solid rgba(16, 185, 129, 0.28);
+  font-size: var(--text-sm);
+  border: 1px solid var(--color-success-border);
 }
 
 .bannerError {
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
   background: var(--color-error-bg);
   color: var(--color-error);
-  font-size: 0.85rem;
-  border: 1px solid rgba(239, 68, 68, 0.28);
+  font-size: var(--text-sm);
+  border: 1px solid var(--color-error-border);
 }
 
 .barRow {
@@ -205,7 +218,7 @@
 }
 
 .barTrack {
-  height: 8px;
+  height: 6px;
   border-radius: var(--radius-full);
   background: var(--color-bg);
   border: 1px solid var(--color-border);
@@ -225,6 +238,16 @@
 
 @media (max-width: 900px) {
   .splitLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .pageHeader {
+    align-items: flex-start;
+  }
+
+  .gridCards {
     grid-template-columns: 1fr;
   }
 }

@@ -35,6 +35,11 @@ export function Register() {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
+        <div className={styles.brand}>
+          <span className={styles.brandMark}>BR</span>
+          <span className={styles.brandText}>BriefReady</span>
+        </div>
+
         <div className={styles.header}>
           <h1>Create account</h1>
           <p>Join BriefReady to analyze your project requests</p>
@@ -48,44 +53,53 @@ export function Register() {
             </div>
           )}
 
-          <div className={styles.field}>
-            <label>Full name</label>
-            <User size={18} className={styles.fieldIcon} />
-            <input
-              type="text"
-              placeholder="John Doe"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              required
-              autoComplete="name"
-            />
+          <div className={styles.fieldGroup}>
+            <label htmlFor="register-name">Full name</label>
+            <div className={styles.field}>
+              <User size={17} className={styles.fieldIcon} />
+              <input
+                id="register-name"
+                type="text"
+                placeholder="John Doe"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                required
+                autoComplete="name"
+              />
+            </div>
           </div>
 
-          <div className={styles.field}>
-            <label>Email address</label>
-            <Mail size={18} className={styles.fieldIcon} />
-            <input
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-            />
+          <div className={styles.fieldGroup}>
+            <label htmlFor="register-email">Email address</label>
+            <div className={styles.field}>
+              <Mail size={17} className={styles.fieldIcon} />
+              <input
+                id="register-email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+              />
+            </div>
           </div>
 
-          <div className={styles.field}>
-            <label>Password</label>
-            <Lock size={18} className={styles.fieldIcon} />
-            <input
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={6}
-              autoComplete="new-password"
-            />
+          <div className={styles.fieldGroup}>
+            <label htmlFor="register-password">Password</label>
+            <div className={styles.field}>
+              <Lock size={17} className={styles.fieldIcon} />
+              <input
+                id="register-password"
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+                autoComplete="new-password"
+              />
+            </div>
           </div>
 
           <button type="submit" className={styles.submitBtn} disabled={loading}>
