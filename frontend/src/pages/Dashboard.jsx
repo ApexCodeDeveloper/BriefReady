@@ -224,7 +224,7 @@ export function Dashboard() {
           onClick={() => navigate('/analyze')}
         >
           <Sparkles size={17} className={styles.quickActionIcon} />
-          <div>
+          <div className={styles.quickActionText}>
             <strong>New Analysis</strong>
             <span>Analyse a client message</span>
           </div>
@@ -237,7 +237,7 @@ export function Dashboard() {
           onClick={() => navigate('/projects')}
         >
           <FolderKanban size={17} className={styles.quickActionIcon} />
-          <div>
+          <div className={styles.quickActionText}>
             <strong>All Projects</strong>
             <span>Search, filter & manage</span>
           </div>
@@ -250,7 +250,7 @@ export function Dashboard() {
           onClick={() => navigate('/briefs')}
         >
           <FileText size={17} className={styles.quickActionIcon} />
-          <div>
+          <div className={styles.quickActionText}>
             <strong>Project Briefs</strong>
             <span>Edit, copy & export PDF</span>
           </div>
@@ -263,7 +263,7 @@ export function Dashboard() {
           onClick={() => navigate('/questions')}
         >
           <MessageSquareMore size={17} className={styles.quickActionIcon} />
-          <div>
+          <div className={styles.quickActionText}>
             <strong>Client Questions</strong>
             <span>Review open clarifications</span>
           </div>
