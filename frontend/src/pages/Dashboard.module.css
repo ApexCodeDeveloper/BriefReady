@@ -375,17 +375,8 @@
 }
 
 .docMark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 25px;
-  height: 25px;
-  font-size: 0.56rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: var(--color-accent-contrast);
-  background: var(--color-accent);
-  border-radius: var(--radius-sm);
+  display: block;
+  flex-shrink: 0;
 }
 
 .docMetaLabel {

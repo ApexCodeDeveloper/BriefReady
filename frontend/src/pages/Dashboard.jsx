@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { fetchUserProjectsWithAnalyses } from '../services/projects';
+import { BrandMark } from '../components/BrandMark';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
@@ -298,7 +299,7 @@ export function Dashboard() {
               <article className={styles.docCard}>
                 <div className={styles.docTop}>
                   <div className={styles.docBrand}>
-                    <span className={styles.docMark}>BR</span>
+                    <BrandMark size={25} className={styles.docMark} />
                     <div>
                       <span className={styles.docMetaLabel}>Requirement brief</span>
                       <span className={styles.docMetaStrong}>Client workspace</span>

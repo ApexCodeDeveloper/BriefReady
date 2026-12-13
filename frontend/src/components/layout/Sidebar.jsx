@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { BrandMark } from '../BrandMark';
 import {
   LayoutDashboard,
   FolderKanban,
@@ -165,8 +166,13 @@ export function Sidebar({ user, collapsed, mobileOpen, onToggleCollapse, onClose
       >
         <div className={styles.sidebar}>
           <div className={styles.brand}>
-            <Link to="/dashboard" className={styles.brandLink} onClick={onCloseMobile}>
-              <span className={styles.brandMark}>BR</span>
+            <Link
+              to="/dashboard"
+              className={styles.brandLink}
+              onClick={onCloseMobile}
+              aria-label="BriefReady"
+            >
+              <BrandMark size={32} className={styles.brandMark} />
               {!isCollapsed && <span className={styles.brandText}>BriefReady</span>}
             </Link>
 

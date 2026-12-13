@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { LogOut, User, Home, Activity, Search } from 'lucide-react';
+import { LogOut, Home, Activity, Search } from 'lucide-react';
+import { BrandMark } from './BrandMark';
 import styles from './Navbar.module.css';
 
 export function Navbar() {
@@ -18,7 +19,7 @@ export function Navbar() {
     <nav className={styles.navbar}>
       <div className={styles.container}>
         <Link to="/dashboard" className={styles.brand}>
-          <User size={24} className={styles.brandIcon} />
+          <BrandMark size={26} variant="plain" className={styles.brandIcon} />
           <span>BriefReady</span>
         </Link>
 

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { fetchUserProjectsWithAnalyses } from '../../services/projects';
 import { Menu, Search, User, HelpCircle, Settings, LogOut, Plus, Bell, Sun, Moon } from 'lucide-react';
+import { BrandMark } from '../BrandMark';
 import styles from './Header.module.css';
 
 export function Header({ onMobileMenuOpen, user, theme = 'dark', onToggleTheme }) {
@@ -44,7 +45,10 @@ export function Header({ onMobileMenuOpen, user, theme = 'dark', onToggleTheme }
           >
             <Menu size={19} />
           </button>
-          <span className={styles.mobileBrand}>BriefReady</span>
+          <span className={styles.mobileBrand}>
+            <BrandMark size={24} className={styles.brandMark} />
+            BriefReady
+          </span>
         </div>
 
         <form className={styles.center} onSubmit={handleSearchSubmit}>

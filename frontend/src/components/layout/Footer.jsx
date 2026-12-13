@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
+import { BrandMark } from '../BrandMark';
 import styles from './Footer.module.css';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -46,7 +47,7 @@ export function Footer() {
       <div className={styles.inner}>
         <div className={styles.brandColumn}>
           <Link to="/dashboard" className={styles.brand}>
-            <span className={styles.brandMark}>BR</span>
+            <BrandMark size={30} className={styles.brandMark} />
             <span className={styles.brandText}>BriefReady</span>
           </Link>
           {/* TODO: Replace with your own footer description. */}

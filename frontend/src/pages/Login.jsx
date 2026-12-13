@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Mail, Lock, AlertCircle } from 'lucide-react';
+import { BrandMark } from '../components/BrandMark';
 import styles from './Login.module.css';
 
 export function Login() {
@@ -35,7 +36,7 @@ export function Login() {
     <div className={styles.page}>
       <div className={styles.card}>
         <div className={styles.brand}>
-          <span className={styles.brandMark}>BR</span>
+          <BrandMark size={30} className={styles.brandMark} />
           <span className={styles.brandText}>BriefReady</span>
         </div>
 
