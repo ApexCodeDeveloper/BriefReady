@@ -251,7 +251,7 @@ export function Dashboard() {
           <div className={styles.heroStats} aria-label="Requirement status">
             <div className={styles.heroStat}>
               <span className={`${styles.heroStatIcon} ${styles.heroStatConfirmed}`}>
-                <CheckCircle2 size={15} />
+                <CheckCircle2 size={17} strokeWidth={2.2} />
               </span>
               <span className={styles.heroStatText}>
                 <strong>{stats.confirmed}</strong>
@@ -260,7 +260,7 @@ export function Dashboard() {
             </div>
             <div className={styles.heroStat}>
               <span className={`${styles.heroStatIcon} ${styles.heroStatUnclear}`}>
-                <AlertTriangle size={15} />
+                <AlertTriangle size={17} strokeWidth={2.2} />
               </span>
               <span className={styles.heroStatText}>
                 <strong>{stats.unclear}</strong>
@@ -269,7 +269,7 @@ export function Dashboard() {
             </div>
             <div className={styles.heroStat}>
               <span className={`${styles.heroStatIcon} ${styles.heroStatMissing}`}>
-                <HelpCircle size={15} />
+                <HelpCircle size={17} strokeWidth={2.2} />
               </span>
               <span className={styles.heroStatText}>
                 <strong>{stats.missing}</strong>
@@ -399,7 +399,7 @@ export function Dashboard() {
         {statCards.map((item) => (
           <Card key={item.label} className={styles.statCard}>
             <div className={`${styles.statIcon} ${styles[`tone_${item.tone}`]}`}>
-              <item.icon size={18} />
+              <item.icon size={22} strokeWidth={2.2} />
             </div>
             <div className={styles.statContent}>
               <span className={styles.statValue}>{item.value}</span>
@@ -416,13 +416,13 @@ export function Dashboard() {
           onClick={() => navigate('/analyze')}
         >
           <span className={styles.quickActionIcon}>
-            <Sparkles size={18} />
+            <Sparkles size={21} strokeWidth={2.1} />
           </span>
           <div className={styles.quickActionText}>
             <strong>New Analysis</strong>
             <span>Analyse a client message</span>
           </div>
-          <ArrowRight size={15} className={styles.quickActionArrow} />
+          <ArrowRight size={17} strokeWidth={2.25} className={styles.quickActionArrow} />
         </button>
 
         <button
@@ -431,13 +431,13 @@ export function Dashboard() {
           onClick={() => navigate('/projects')}
         >
           <span className={styles.quickActionIcon}>
-            <FolderKanban size={18} />
+            <FolderKanban size={21} strokeWidth={2.1} />
           </span>
           <div className={styles.quickActionText}>
             <strong>All Projects</strong>
             <span>Search, filter & manage</span>
           </div>
-          <ArrowRight size={15} className={styles.quickActionArrow} />
+          <ArrowRight size={17} strokeWidth={2.25} className={styles.quickActionArrow} />
         </button>
 
         <button
@@ -446,13 +446,13 @@ export function Dashboard() {
           onClick={() => navigate('/briefs')}
         >
           <span className={styles.quickActionIcon}>
-            <FileText size={18} />
+            <FileText size={21} strokeWidth={2.1} />
           </span>
           <div className={styles.quickActionText}>
             <strong>Project Briefs</strong>
             <span>Edit, copy & export PDF</span>
           </div>
-          <ArrowRight size={15} className={styles.quickActionArrow} />
+          <ArrowRight size={17} strokeWidth={2.25} className={styles.quickActionArrow} />
         </button>
 
         <button
@@ -461,13 +461,13 @@ export function Dashboard() {
           onClick={() => navigate('/questions')}
         >
           <span className={styles.quickActionIcon}>
-            <MessageSquareMore size={18} />
+            <MessageSquareMore size={21} strokeWidth={2.1} />
           </span>
           <div className={styles.quickActionText}>
             <strong>Client Questions</strong>
             <span>Review open clarifications</span>
           </div>
-          <ArrowRight size={15} className={styles.quickActionArrow} />
+          <ArrowRight size={17} strokeWidth={2.25} className={styles.quickActionArrow} />
         </button>
       </section>
 
