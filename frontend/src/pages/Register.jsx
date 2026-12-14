@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Mail, Lock, User, AlertCircle } from 'lucide-react';
+import { Mail, MailCheck, Lock, User, AlertCircle } from 'lucide-react';
 import { BrandMark } from '../components/BrandMark';
 import styles from './Register.module.css';
 
@@ -10,6 +10,7 @@ export function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
   const { signUp } = useAuth();
   const navigate = useNavigate();
@@ -17,15 +18,35 @@ export function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setNotice('');
     setLoading(true);
 
     try {
-      const { error: err } = await signUp(email, password, fullName);
+      const { data, error: err } = await signUp(email, password, fullName);
+
       if (err) {
         setError(err.message || 'Registration failed');
-      } else {
-        navigate('/dashboard');
+        return;
       }
+
+      // Supabase reports an already-registered email as a user with no identities
+      // when email confirmation is enabled.
+      if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        setError('An account with this email already exists. Try signing in instead.');
+        return;
+      }
+
+      if (!data?.session) {
+        // Email confirmation is required. Stay on this page instead of
+        // navigating to the dashboard with a stale/previous session.
+        setNotice(
+          `We sent a confirmation link to ${email.trim()}. Check your inbox to verify the account, then sign in.`,
+        );
+        setPassword('');
+        return;
+      }
+
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(err.message || 'An unexpected error occurred');
     } finally {
@@ -47,6 +68,16 @@ export function Register() {
         </div>
 
         <form onSubmit={handleSubmit} className={styles.form}>
+          {notice && (
+            <div className={styles.notice}>
+              <MailCheck size={18} />
+              <span>
+                {notice}{' '}
+                <Link to="/login">Sign in</Link>
+              </span>
+            </div>
+          )}
+
           {error && (
             <div className={styles.error}>
               <AlertCircle size={18} />

@@ -34,14 +34,26 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signUp = async (email, password, fullName) => {
-    const { error } = await supabase.auth.signUp({
-      email,
+    // Drop any existing local session first. Otherwise a signup that requires
+    // email confirmation returns no new session, and the previous account's
+    // session would still be active — sending the user into the wrong dashboard.
+    const {
+      data: { session: existingSession },
+    } = await supabase.auth.getSession();
+
+    if (existingSession) {
+      await supabase.auth.signOut({ scope: 'local' });
+      setUser(null);
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
       password,
       options: {
         data: { full_name: fullName },
       },
     });
-    return { error };
+    return { data, error };
   };
 
   const signIn = async (email, password) => {
