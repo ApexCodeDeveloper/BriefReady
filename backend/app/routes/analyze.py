@@ -75,15 +75,50 @@ async def analyze_request(
 
         project_id = project_resp.data[0]["id"]
 
+        # Step 2b: Normalize IDs/defaults for traceability (backward-safe)
+        def ensure_id(prefix: str, index: int, item: dict) -> dict:
+            if not item.get("id"):
+                item["id"] = f"{prefix}-{index + 1}"
+            return item
+
+        confirmed = []
+        for i, r in enumerate(result.confirmed_requirements):
+            item = r.model_dump()
+            item.setdefault("confidence", "high")
+            item.setdefault("evidence_status", "explicit")
+            confirmed.append(ensure_id("req-c", i, item))
+
+        unclear = []
+        for i, r in enumerate(result.unclear_requirements):
+            item = r.model_dump()
+            item.setdefault("confidence", "medium")
+            item.setdefault("evidence_status", "ambiguous")
+            unclear.append(ensure_id("req-u", i, item))
+
+        missing = []
+        for i, r in enumerate(result.missing_information):
+            item = r.model_dump()
+            item.setdefault("evidence_status", "not_found")
+            missing.append(ensure_id("req-m", i, item))
+
+        questions = []
+        for i, r in enumerate(result.client_questions):
+            item = r.model_dump()
+            item.setdefault("status", "open")
+            item.setdefault("answer", "")
+            item.setdefault("related_requirement_id", None)
+            questions.append(ensure_id("q", i, item))
+
         # Step 3: Insert the analysis record
         analysis_insert = {
             "project_id": project_id,
             "user_id": user_id,
-            "confirmed_requirements": [r.model_dump() for r in result.confirmed_requirements],
-            "unclear_requirements": [r.model_dump() for r in result.unclear_requirements],
-            "missing_information": [r.model_dump() for r in result.missing_information],
+            "model_name": settings.GEMINI_MODEL,
+            "confirmed_requirements": confirmed,
+            "unclear_requirements": unclear,
+            "missing_information": missing,
             "vague_phrases": [r.model_dump() for r in result.vague_phrases],
-            "client_questions": [r.model_dump() for r in result.client_questions],
+            "client_questions": questions,
             "suggested_deliverables": [r.model_dump() for r in result.suggested_deliverables],
             "brief": result.brief.model_dump(),
         }

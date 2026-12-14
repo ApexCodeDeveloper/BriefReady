@@ -1,23 +1,50 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Optional, Literal
 
 
 class ConfirmedRequirement(BaseModel):
+    id: Optional[str] = Field(default=None, description="Stable requirement identifier")
     title: str = Field(description="Requirement title")
     description: str = Field(description="Explanation of the requirement")
     source_text: str = Field(description="Original phrase from the request")
     category: str = Field(description="Category: functional, technical, design, timeline, etc.")
+    confidence: Literal["high", "medium", "low"] = Field(
+        default="high",
+        description="Confidence that this is explicitly supported by the request",
+    )
+    evidence_status: Literal["explicit", "inferred"] = Field(
+        default="explicit",
+        description="Whether the requirement is explicitly stated or inferred (inferred must not be treated as confirmed fact)",
+    )
 
 
 class UnclearRequirement(BaseModel):
+    id: Optional[str] = Field(default=None, description="Stable requirement identifier")
     title: str = Field(description="Unclear requirement title")
     source_text: str = Field(description="Original phrase from the request")
     reason: str = Field(description="Why clarification is required")
+    confidence: Literal["high", "medium", "low"] = Field(
+        default="medium",
+        description="Confidence that this item is ambiguous",
+    )
+    evidence_status: Literal["ambiguous", "partial", "inferred"] = Field(
+        default="ambiguous",
+        description="Evidence quality for this unclear item",
+    )
 
 
 class MissingInformation(BaseModel):
+    id: Optional[str] = Field(default=None, description="Stable requirement identifier")
     title: str = Field(description="Missing detail title")
     reason: str = Field(description="Why this information matters")
+    suggested_question: Optional[str] = Field(
+        default=None,
+        description="A suggested clarification question to obtain this information",
+    )
+    evidence_status: Literal["not_found", "inferred_gap"] = Field(
+        default="not_found",
+        description="Indicates the information was not found in the client request",
+    )
 
 
 class VaguePhrase(BaseModel):
@@ -27,9 +54,19 @@ class VaguePhrase(BaseModel):
 
 
 class ClientQuestion(BaseModel):
+    id: Optional[str] = Field(default=None, description="Stable question identifier")
     question: str = Field(description="Specific clarification question for the client")
-    priority: str = Field(description="high, medium, or low")
+    priority: Literal["high", "medium", "low"] = Field(description="high, medium, or low")
     related_to: str = Field(description="What the question relates to")
+    related_requirement_id: Optional[str] = Field(
+        default=None,
+        description="ID of the related requirement when known",
+    )
+    status: Literal["open", "answered", "resolved"] = Field(
+        default="open",
+        description="Clarification workflow status",
+    )
+    answer: str = Field(default="", description="Client response/answer when provided")
 
 
 class SuggestedDeliverable(BaseModel):

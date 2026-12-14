@@ -83,3 +83,46 @@ export async function saveEditedBrief(analysisId, userId, editedBrief) {
   if (error) throw error;
   return data;
 }
+
+/**
+ * Persist clarification question updates (status/answer/edits) inside the analysis JSONB.
+ * This keeps question state consistent across devices without requiring a schema change.
+ */
+export async function saveAnalysisQuestions(analysisId, userId, clientQuestions) {
+  const { data, error } = await supabase
+    .from('analyses')
+    .update({
+      client_questions: clientQuestions,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', analysisId)
+    .eq('user_id', userId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Persist requirement/clarification classification updates.
+ * Only provided fields are updated.
+ */
+export async function saveAnalysisRequirements(analysisId, userId, patch) {
+  const payload = { updated_at: new Date().toISOString() };
+  if (patch.confirmed_requirements) payload.confirmed_requirements = patch.confirmed_requirements;
+  if (patch.unclear_requirements) payload.unclear_requirements = patch.unclear_requirements;
+  if (patch.missing_information) payload.missing_information = patch.missing_information;
+  if (patch.client_questions) payload.client_questions = patch.client_questions;
+
+  const { data, error } = await supabase
+    .from('analyses')
+    .update(payload)
+    .eq('id', analysisId)
+    .eq('user_id', userId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}

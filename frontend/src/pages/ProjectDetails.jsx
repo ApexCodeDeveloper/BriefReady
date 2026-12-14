@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { fetchProjectById, saveEditedBrief } from '../services/projects';
+import { fetchProjectById, saveAnalysisQuestions, saveAnalysisRequirements, saveEditedBrief } from '../services/projects';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
@@ -19,6 +19,8 @@ import {
   LayoutGrid,
   Save,
   ExternalLink,
+  Plus,
+  X,
 } from 'lucide-react';
 import styles from './ProjectDetails.module.css';
 
@@ -31,6 +33,22 @@ const TABS = [
   { id: 'brief', label: 'Project Brief', icon: FileText },
   { id: 'activity', label: 'Activity History', icon: History },
 ];
+
+function normalizeQuestions(questions = [], analysisId = '') {
+  return (questions || []).map((q, idx) => ({
+    id: q.id || `${analysisId}-q-${idx + 1}`,
+    question: q.question || '',
+    priority: (q.priority || 'medium').toLowerCase(),
+    related_to: q.related_to || 'General',
+    related_requirement_id: q.related_requirement_id || null,
+    status: q.status || 'open',
+    answer: q.answer || '',
+  }));
+}
+
+function ensureReqId(prefix, idx, req) {
+  return { ...req, id: req.id || `${prefix}-${idx + 1}` };
+}
 
 export function ProjectDetails() {
   const { id } = useParams();
@@ -45,22 +63,12 @@ export function ProjectDetails() {
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [resolvedMap, setResolvedMap] = useState({});
   const [briefDraft, setBriefDraft] = useState(null);
   const [savingBrief, setSavingBrief] = useState(false);
   const [briefMsg, setBriefMsg] = useState('');
-
-  const storageKey = user ? `briefready_resolved_questions_${user.id}` : null;
-
-  useEffect(() => {
-    if (!storageKey) return;
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) setResolvedMap(JSON.parse(saved));
-    } catch {
-      // Ignore invalid local storage
-    }
-  }, [storageKey]);
+  const [savingQuestions, setSavingQuestions] = useState(false);
+  const [questionMsg, setQuestionMsg] = useState('');
+  const [newQuestion, setNewQuestion] = useState({ question: '', priority: 'medium', related_to: '' });
 
   async function loadProject() {
     if (!id || !user) return;
@@ -68,6 +76,15 @@ export function ProjectDetails() {
     setError('');
     try {
       const data = await fetchProjectById(id, user.id);
+      if (data?.latestAnalysis) {
+        data.latestAnalysis.client_questions = normalizeQuestions(
+          data.latestAnalysis.client_questions,
+          data.latestAnalysis.id,
+        );
+        data.latestAnalysis.confirmed_requirements = (data.latestAnalysis.confirmed_requirements || []).map((r, i) => ensureReqId('req-c', i, r));
+        data.latestAnalysis.unclear_requirements = (data.latestAnalysis.unclear_requirements || []).map((r, i) => ensureReqId('req-u', i, r));
+        data.latestAnalysis.missing_information = (data.latestAnalysis.missing_information || []).map((r, i) => ensureReqId('req-m', i, r));
+      }
       setProject(data);
       const latest = data?.latestAnalysis;
       if (latest) {
@@ -101,14 +118,95 @@ export function ProjectDetails() {
     setSearchParams({ tab: tabId });
   };
 
-  const toggleResolved = (key) => {
-    setResolvedMap((prev) => {
-      const next = { ...prev, [key]: !prev[key] };
-      if (storageKey) {
-        localStorage.setItem(storageKey, JSON.stringify(next));
-      }
-      return next;
+  const persistQuestions = async (nextQuestions, extraPatch = {}) => {
+    if (!project?.latestAnalysis) return;
+    setSavingQuestions(true);
+    setQuestionMsg('');
+    try {
+      const updated = await saveAnalysisRequirements(project.latestAnalysis.id, user.id, {
+        client_questions: nextQuestions,
+        ...extraPatch,
+      });
+      setProject((prev) => ({
+        ...prev,
+        latestAnalysis: {
+          ...prev.latestAnalysis,
+          ...updated,
+          client_questions: normalizeQuestions(updated.client_questions || nextQuestions, prev.latestAnalysis.id),
+          confirmed_requirements: (updated.confirmed_requirements || prev.latestAnalysis.confirmed_requirements || []).map((r, i) => ensureReqId('req-c', i, r)),
+          unclear_requirements: (updated.unclear_requirements || prev.latestAnalysis.unclear_requirements || []).map((r, i) => ensureReqId('req-u', i, r)),
+          missing_information: (updated.missing_information || prev.latestAnalysis.missing_information || []).map((r, i) => ensureReqId('req-m', i, r)),
+        },
+      }));
+      setQuestionMsg('Clarification status saved.');
+    } catch (err) {
+      setQuestionMsg(err.message || 'Failed to save clarification update.');
+    } finally {
+      setSavingQuestions(false);
+    }
+  };
+
+  const updateQuestion = async (questionId, patch) => {
+    const analysis = project.latestAnalysis;
+    const nextQuestions = (analysis.client_questions || []).map((q) =>
+      q.id === questionId ? { ...q, ...patch, updated_at: new Date().toISOString() } : q,
+    );
+    await persistQuestions(nextQuestions);
+  };
+
+  const addCustomQuestion = async () => {
+    const text = newQuestion.question.trim();
+    if (!text || !project?.latestAnalysis) return;
+    const next = [
+      ...(project.latestAnalysis.client_questions || []),
+      {
+        id: `q-custom-${Date.now()}`,
+        question: text,
+        priority: newQuestion.priority,
+        related_to: newQuestion.related_to.trim() || 'Custom',
+        related_requirement_id: null,
+        status: 'open',
+        answer: '',
+      },
+    ];
+    await persistQuestions(next);
+    setNewQuestion({ question: '', priority: 'medium', related_to: '' });
+  };
+
+  const markUnclearAsConfirmed = async (item) => {
+    if (!project?.latestAnalysis) return;
+    const confirmed = [...(project.latestAnalysis.confirmed_requirements || [])];
+    const unclear = (project.latestAnalysis.unclear_requirements || []).filter((r) => r.id !== item.id);
+    confirmed.push({
+      id: item.id || `req-c-${Date.now()}`,
+      title: item.title,
+      description: item.reason || 'Clarified by client and confirmed.',
+      source_text: item.source_text || 'Clarified during client follow-up (no original explicit quote).',
+      category: item.category || 'functional',
+      confidence: item.source_text ? 'medium' : 'low',
+      evidence_status: item.source_text ? 'explicit' : 'inferred',
+      clarification_note: 'Moved from unclear after clarification.',
     });
+    const questions = (project.latestAnalysis.client_questions || []).map((q) =>
+      q.related_requirement_id === item.id || q.related_to === item.title
+        ? { ...q, status: 'resolved', status_updated_at: new Date().toISOString() }
+        : q,
+    );
+    await persistQuestions(questions, {
+      confirmed_requirements: confirmed,
+      unclear_requirements: unclear,
+    });
+  };
+
+  const markMissingAsResolved = async (item) => {
+    if (!project?.latestAnalysis) return;
+    const missing = (project.latestAnalysis.missing_information || []).filter((r) => r.id !== item.id);
+    const questions = (project.latestAnalysis.client_questions || []).map((q) =>
+      q.related_requirement_id === item.id || q.related_to === item.title
+        ? { ...q, status: 'resolved', status_updated_at: new Date().toISOString() }
+        : q,
+    );
+    await persistQuestions(questions, { missing_information: missing });
   };
 
   const handleSaveBrief = async () => {
@@ -146,6 +244,17 @@ export function ProjectDetails() {
         detail: `${analysis.confirmed_requirements?.length || 0} confirmed, ${analysis.unclear_requirements?.length || 0} unclear, ${analysis.missing_information?.length || 0} missing`,
         timestamp: analysis.created_at,
       });
+      const questions = analysis.client_questions || [];
+      const answered = questions.filter((q) => q.status === 'answered' || q.answer).length;
+      const resolved = questions.filter((q) => q.status === 'resolved').length;
+      if (answered > 0 || resolved > 0) {
+        list.push({
+          id: `questions-${analysis.id}`,
+          label: 'Clarification progress',
+          detail: `${answered} answered, ${resolved} resolved out of ${questions.length} questions`,
+          timestamp: analysis.updated_at || analysis.created_at,
+        });
+      }
       if (analysis.edited_brief && analysis.updated_at && analysis.updated_at !== analysis.created_at) {
         list.push({
           id: `edited-${analysis.id}`,
@@ -173,9 +282,8 @@ export function ProjectDetails() {
   const confirmed = analysis?.confirmed_requirements || [];
   const unclear = analysis?.unclear_requirements || [];
   const missing = analysis?.missing_information || [];
-  const vague = analysis?.vague_phrases || [];
   const questions = analysis?.client_questions || [];
-
+  const openQuestions = questions.filter((q) => q.status !== 'resolved').length;
   return (
     <div className={styles.page}>
       <div className={styles.topRow}>
@@ -208,25 +316,16 @@ export function ProjectDetails() {
               </span>
             </div>
             <h1 className={styles.title}>{project.title}</h1>
+            <p className={styles.panelSub} style={{ marginBottom: 0, marginTop: '0.35rem' }}>
+              Evidence-backed workspace: confirmed items require source evidence; assumptions stay visible as unclear/missing until clarified.
+            </p>
           </div>
 
           <div className={styles.countsRow}>
-            <div className={styles.countPill}>
-              <strong>{confirmed.length}</strong>
-              <span>Confirmed</span>
-            </div>
-            <div className={styles.countPill}>
-              <strong>{unclear.length}</strong>
-              <span>Unclear</span>
-            </div>
-            <div className={styles.countPill}>
-              <strong>{missing.length}</strong>
-              <span>Missing</span>
-            </div>
-            <div className={styles.countPill}>
-              <strong>{questions.length}</strong>
-              <span>Questions</span>
-            </div>
+            <div className={styles.countPill}><strong>{confirmed.length}</strong><span>Confirmed</span></div>
+            <div className={styles.countPill}><strong>{unclear.length}</strong><span>Unclear</span></div>
+            <div className={styles.countPill}><strong>{missing.length}</strong><span>Missing</span></div>
+            <div className={styles.countPill}><strong>{openQuestions}</strong><span>Open Qs</span></div>
           </div>
         </div>
       </Card>
@@ -250,68 +349,88 @@ export function ProjectDetails() {
         })}
       </div>
 
-      {/* Tab 1: Overview */}
       {activeTab === 'overview' && (
         <div className={styles.twoCol}>
           <Card className={styles.panel}>
             <h2 className={styles.panelTitle}>Original Client Request</h2>
-            <p className={styles.panelSub}>
-              Preserved verbatim for evidence and auditability.
-            </p>
+            <p className={styles.panelSub}>Preserved verbatim for evidence and auditability.</p>
             <div className={styles.requestBox}>{project.request_text}</div>
           </Card>
 
           <Card className={styles.panel}>
             <h2 className={styles.panelTitle}>Requirement Summary</h2>
-            <p className={styles.panelSub}>
-              {project.project_summary || 'No AI summary generated yet.'}
-            </p>
+            <p className={styles.panelSub}>{project.project_summary || 'No AI summary generated yet.'}</p>
             <div className={styles.metaGrid}>
-              <div className={styles.metaItem}>
-                <span>Source channel</span>
-                <strong style={{ textTransform: 'capitalize' }}>{project.source_channel}</strong>
-              </div>
-              <div className={styles.metaItem}>
-                <span>Analysis status</span>
-                <strong>{analysis ? 'Completed' : 'Awaiting analysis'}</strong>
-              </div>
-              <div className={styles.metaItem}>
-                <span>Created</span>
-                <strong>{new Date(project.created_at).toLocaleString()}</strong>
-              </div>
-              <div className={styles.metaItem}>
-                <span>Analysis runs</span>
-                <strong>{project.analyses?.length || 0}</strong>
-              </div>
+              <div className={styles.metaItem}><span>Source channel</span><strong style={{ textTransform: 'capitalize' }}>{project.source_channel}</strong></div>
+              <div className={styles.metaItem}><span>Analysis status</span><strong>{analysis ? 'Completed' : 'Awaiting analysis'}</strong></div>
+              <div className={styles.metaItem}><span>Created</span><strong>{new Date(project.created_at).toLocaleString()}</strong></div>
+              <div className={styles.metaItem}><span>Analysis runs</span><strong>{project.analyses?.length || 0}</strong></div>
             </div>
+            {analysis && (
+              <div className={styles.clarificationBox} style={{ marginTop: '1rem' }}>
+                <strong>Traceability rule:</strong> only requirements with explicit source evidence are confirmed. Inferred/suggested items remain unclear or missing until the client confirms them.
+              </div>
+            )}
           </Card>
         </div>
       )}
 
-      {/* Tab 2: Confirmed Requirements */}
       {activeTab === 'confirmed' && (
         <Card className={styles.panel}>
           <h2 className={styles.panelTitle}>Confirmed Requirements</h2>
-          <p className={styles.panelSub}>
-            Explicitly stated in the client request with verbatim source evidence.
-          </p>
+          <p className={styles.panelSub}>Explicitly supported by the client request. Each item includes source evidence.</p>
           {confirmed.length === 0 ? (
-            <EmptyState
-              icon={CheckCircle2}
-              title="No confirmed requirements"
-              description="No explicit requirements with supporting evidence were found."
-            />
+            <EmptyState icon={CheckCircle2} title="No confirmed requirements" description="No explicit requirements with supporting evidence were found." />
           ) : (
             <div className={styles.itemList}>
               {confirmed.map((req, idx) => (
-                <div key={idx} className={styles.itemCard}>
+                <div key={req.id || idx} className={styles.itemCard}>
                   <div className={styles.itemTop}>
-                    <strong>{req.title}</strong>
-                    <Badge variant="accent">{req.category}</Badge>
+                    <div>
+                      <strong>{req.title}</strong>
+                      <div className={styles.metaText} style={{ marginTop: '0.2rem' }}>ID: {req.id || `req-c-${idx + 1}`}</div>
+                    </div>
+                    <div className={styles.badges}>
+                      <Badge variant="accent">{req.category || 'general'}</Badge>
+                      <Badge variant={req.evidence_status === 'explicit' ? 'success' : 'warning'}>
+                        {req.evidence_status === 'explicit' ? 'Explicit evidence' : 'Needs evidence review'}
+                      </Badge>
+                    </div>
                   </div>
                   <p className={styles.itemDesc}>{req.description}</p>
-                  <div className={styles.evidence}>
-                    <span>Source evidence:</span> “{req.source_text}”
+                  <div className={styles.evidence}><span>Source evidence:</span> “{req.source_text || 'No source quote available'}”</div>
+                  {req.confidence && <div className={styles.metaText} style={{ marginTop: '0.45rem' }}>Confidence: {req.confidence}</div>}
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
+
+      {activeTab === 'unclear' && (
+        <Card className={styles.panel}>
+          <h2 className={styles.panelTitle}>Unclear Requirements</h2>
+          <p className={styles.panelSub}>Ambiguous statements that need clarification before implementation.</p>
+          {unclear.length === 0 ? (
+            <EmptyState icon={AlertTriangle} title="No unclear requirements" description="No ambiguous requirements are currently flagged." />
+          ) : (
+            <div className={styles.itemList}>
+              {unclear.map((req, idx) => (
+                <div key={req.id || idx} className={styles.itemCard}>
+                  <div className={styles.itemTop}>
+                    <strong>{req.title}</strong>
+                    <div className={styles.badges}>
+                      <Badge variant="warning">Needs clarification</Badge>
+                      <Badge variant="secondary">{req.evidence_status || 'ambiguous'}</Badge>
+                    </div>
+                  </div>
+                  <p className={styles.itemDesc}>{req.reason}</p>
+                  <div className={styles.evidence}><span>Source evidence:</span> “{req.source_text || 'No direct quote captured'}”</div>
+                  <div className={styles.rowGap} style={{ marginTop: '0.75rem' }}>
+                    <Button variant="outline" size="sm" onClick={() => markUnclearAsConfirmed(req)} disabled={savingQuestions}>
+                      Mark clarified / confirmed
+                    </Button>
+                    <span className={styles.metaText}>Use after the client provides a clear answer.</span>
                   </div>
                 </div>
               ))}
@@ -320,145 +439,128 @@ export function ProjectDetails() {
         </Card>
       )}
 
-      {/* Tab 3: Unclear Requirements */}
-      {activeTab === 'unclear' && (
-        <Card className={styles.panel}>
-          <h2 className={styles.panelTitle}>Unclear Requirements</h2>
-          <p className={styles.panelSub}>
-            Ambiguous statements in the request that need client clarification.
-          </p>
-          {unclear.length === 0 && vague.length === 0 ? (
-            <EmptyState
-              icon={AlertTriangle}
-              title="No unclear requirements"
-              description="No ambiguous phrases were flagged in this request."
-            />
-          ) : (
-            <div className={styles.itemList}>
-              {unclear.map((req, idx) => {
-                const matchedVague = vague.find(
-                  (v) =>
-                    v.phrase?.toLowerCase() === req.source_text?.toLowerCase() ||
-                    req.title?.toLowerCase().includes(v.phrase?.toLowerCase()),
-                );
-                return (
-                  <div key={idx} className={styles.itemCard}>
-                    <div className={styles.itemTop}>
-                      <strong>{req.title}</strong>
-                      <Badge variant="warning">Needs clarification</Badge>
-                    </div>
-                    <p className={styles.itemDesc}>{req.reason}</p>
-                    <div className={styles.evidence}>
-                      <span>Source evidence:</span> “{req.source_text}”
-                    </div>
-                    {matchedVague?.suggestion && (
-                      <div className={styles.clarificationBox}>
-                        <strong>Suggested clarification:</strong> {matchedVague.suggestion}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </Card>
-      )}
-
-      {/* Tab 4: Missing Information */}
       {activeTab === 'missing' && (
         <Card className={styles.panel}>
           <h2 className={styles.panelTitle}>Missing Information</h2>
-          <p className={styles.panelSub}>
-            Important project details omitted by the client.
-          </p>
+          <p className={styles.panelSub}>Important details not found in the client request. These are not confirmed requirements.</p>
           {missing.length === 0 ? (
-            <EmptyState
-              icon={HelpCircle}
-              title="No missing information flagged"
-              description="No critical gaps were detected."
-            />
+            <EmptyState icon={HelpCircle} title="No missing information flagged" description="No critical gaps are currently tracked." />
           ) : (
             <div className={styles.itemList}>
-              {missing.map((item, idx) => {
-                const relatedQ = questions.find((q) =>
-                  q.related_to?.toLowerCase().includes(item.title?.toLowerCase()),
-                );
-                return (
-                  <div key={idx} className={styles.itemCard}>
-                    <div className={styles.itemTop}>
-                      <strong>{item.title}</strong>
-                      <Badge variant="info">Missing detail</Badge>
-                    </div>
-                    <p className={styles.itemDesc}>{item.reason}</p>
-                    {relatedQ && (
-                      <div className={styles.clarificationBox}>
-                        <strong>Suggested client question:</strong> {relatedQ.question}
-                      </div>
-                    )}
+              {missing.map((item, idx) => (
+                <div key={item.id || idx} className={styles.itemCard}>
+                  <div className={styles.itemTop}>
+                    <strong>{item.title}</strong>
+                    <Badge variant="info">Missing detail</Badge>
                   </div>
-                );
-              })}
+                  <p className={styles.itemDesc}>{item.reason}</p>
+                  {item.suggested_question && (
+                    <div className={styles.clarificationBox}><strong>Suggested question:</strong> {item.suggested_question}</div>
+                  )}
+                  <div className={styles.rowGap} style={{ marginTop: '0.75rem' }}>
+                    <Button variant="outline" size="sm" onClick={() => markMissingAsResolved(item)} disabled={savingQuestions}>
+                      Mark as received / resolved
+                    </Button>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </Card>
       )}
 
-      {/* Tab 5: Client Questions */}
       {activeTab === 'questions' && (
         <Card className={styles.panel}>
-          <h2 className={styles.panelTitle}>Client Questions</h2>
-          <p className={styles.panelSub}>
-            Track clarification questions and mark them resolved as the client responds.
-          </p>
+          <div className={styles.panelHeader}>
+            <div>
+              <h2 className={styles.panelTitle}>Client Questions</h2>
+              <p className={styles.panelSub}>Track question status, record client answers, and keep clarifications linked to requirements.</p>
+            </div>
+            {savingQuestions && <span className={styles.metaText}>Saving…</span>}
+          </div>
+          {questionMsg && <div className={styles.statusBanner}>{questionMsg}</div>}
+
           {questions.length === 0 ? (
-            <EmptyState
-              icon={MessageSquareMore}
-              title="No client questions"
-              description="No clarification questions were generated for this project."
-            />
+            <EmptyState icon={MessageSquareMore} title="No client questions yet" description="No clarification questions were generated for this project." />
           ) : (
             <div className={styles.itemList}>
-              {questions.map((q, idx) => {
-                const key = `${analysis.id}-${idx}`;
-                const isResolved = Boolean(resolvedMap[key]);
-                return (
-                  <div key={key} className={styles.questionRow}>
-                    <label className={styles.questionCheck}>
-                      <input
-                        type="checkbox"
-                        checked={isResolved}
-                        onChange={() => toggleResolved(key)}
-                      />
-                      <div>
-                        <p className={isResolved ? styles.resolved : undefined}>{q.question}</p>
-                        <span className={styles.metaText}>Related to: {q.related_to}</span>
+              {questions.map((q) => (
+                <div key={q.id} className={styles.questionRow}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className={styles.itemTop}>
+                      <strong style={{ fontSize: '0.9rem' }}>{q.question}</strong>
+                      <div className={styles.badges}>
+                        <Badge variant={q.priority || 'secondary'}>{q.priority}</Badge>
+                        <Badge variant={q.status === 'resolved' ? 'success' : q.status === 'answered' ? 'accent' : 'secondary'}>{q.status}</Badge>
                       </div>
-                    </label>
-                    <div className={styles.badges}>
-                      <Badge variant={q.priority?.toLowerCase() || 'secondary'}>
-                        {q.priority}
-                      </Badge>
-                      <Badge variant={isResolved ? 'success' : 'secondary'}>
-                        {isResolved ? 'Resolved' : 'Open'}
-                      </Badge>
+                    </div>
+                    <div className={styles.metaText} style={{ marginBottom: '0.5rem' }}>Related to: {q.related_to || 'General'}{q.related_requirement_id ? ` (${q.related_requirement_id})` : ''}</div>
+                    <label className={styles.fieldLabel}>Client answer / notes</label>
+                    <textarea
+                      className={styles.textarea}
+                      rows={2}
+                      value={q.answer || ''}
+                      placeholder="Record the client's response..."
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setProject((prev) => ({
+                          ...prev,
+                          latestAnalysis: {
+                            ...prev.latestAnalysis,
+                            client_questions: prev.latestAnalysis.client_questions.map((qq) =>
+                              qq.id === q.id ? { ...qq, answer: value, status: qq.status === 'resolved' ? 'resolved' : (value.trim() ? 'answered' : 'open') } : qq,
+                            ),
+                          },
+                        }));
+                      }}
+                      onBlur={(e) => {
+                        const answer = e.target.value;
+                        const status = q.status === 'resolved' ? 'resolved' : (answer.trim() ? 'answered' : 'open');
+                        updateQuestion(q.id, { answer, status });
+                      }}
+                    />
+                    <div className={styles.rowGap} style={{ marginTop: '0.6rem' }}>
+                      <select
+                        className={styles.input}
+                        style={{ maxWidth: 180 }}
+                        value={q.status}
+                        onChange={(e) => updateQuestion(q.id, { status: e.target.value })}
+                      >
+                        <option value="open">Open</option>
+                        <option value="answered">Answered</option>
+                        <option value="resolved">Resolved</option>
+                      </select>
                     </div>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           )}
+
+          <div style={{ borderTop: '1px solid var(--color-border)', marginTop: '1rem', paddingTop: '1rem' }}>
+            <div className={styles.fieldLabel}>Add custom question</div>
+            <div className={styles.rowGap} style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
+              <input className={styles.input} style={{ flex: 1, minWidth: 220 }} placeholder="Question to ask the client..." value={newQuestion.question} onChange={(e) => setNewQuestion((p) => ({ ...p, question: e.target.value }))} />
+              <input className={styles.input} style={{ maxWidth: 220 }} placeholder="Related to" value={newQuestion.related_to} onChange={(e) => setNewQuestion((p) => ({ ...p, related_to: e.target.value }))} />
+              <select className={styles.input} style={{ maxWidth: 140 }} value={newQuestion.priority} onChange={(e) => setNewQuestion((p) => ({ ...p, priority: e.target.value }))}>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+              <Button variant="outline" size="sm" onClick={addCustomQuestion} disabled={savingQuestions || !newQuestion.question.trim()}>
+                <Plus size={14} /> Add
+              </Button>
+            </div>
+          </div>
         </Card>
       )}
 
-      {/* Tab 6: Project Brief */}
       {activeTab === 'brief' && (
         <Card className={styles.panel}>
           <div className={styles.panelHeader}>
             <div>
               <h2 className={styles.panelTitle}>Project Brief</h2>
-              <p className={styles.panelSub}>
-                Edit the brief here or open the full document editor for PDF export.
-              </p>
+              <p className={styles.panelSub}>Edit the brief. Saved changes stay separate from the original AI output.</p>
             </div>
             {analysis && briefDraft && (
               <Button variant="primary" size="sm" loading={savingBrief} onClick={handleSaveBrief}>
@@ -469,75 +571,36 @@ export function ProjectDetails() {
           </div>
           {briefMsg && <div className={styles.statusBanner}>{briefMsg}</div>}
           {!analysis || !briefDraft ? (
-            <EmptyState
-              icon={FileText}
-              title="No brief generated yet"
-              description="Run an AI analysis to generate a structured project brief."
-            />
+            <EmptyState icon={FileText} title="No brief generated yet" description="Run an AI analysis to generate a structured project brief." />
           ) : (
             <div className={styles.briefForm}>
               <div>
                 <label className={styles.fieldLabel}>Project Overview</label>
-                <textarea
-                  className={styles.textarea}
-                  rows={3}
-                  value={briefDraft.project_overview}
-                  onChange={(e) =>
-                    setBriefDraft((prev) => ({ ...prev, project_overview: e.target.value }))
-                  }
-                />
+                <textarea className={styles.textarea} rows={4} value={briefDraft.project_overview} onChange={(e) => setBriefDraft((prev) => ({ ...prev, project_overview: e.target.value }))} />
               </div>
               <div className={styles.twoCol}>
                 <div>
                   <label className={styles.fieldLabel}>Timeline</label>
-                  <input
-                    type="text"
-                    className={styles.input}
-                    value={briefDraft.timeline}
-                    onChange={(e) =>
-                      setBriefDraft((prev) => ({ ...prev, timeline: e.target.value }))
-                    }
-                  />
+                  <input type="text" className={styles.input} value={briefDraft.timeline} onChange={(e) => setBriefDraft((prev) => ({ ...prev, timeline: e.target.value }))} />
                 </div>
                 <div>
                   <label className={styles.fieldLabel}>Budget</label>
-                  <input
-                    type="text"
-                    className={styles.input}
-                    value={briefDraft.budget}
-                    onChange={(e) =>
-                      setBriefDraft((prev) => ({ ...prev, budget: e.target.value }))
-                    }
-                  />
+                  <input type="text" className={styles.input} value={briefDraft.budget} onChange={(e) => setBriefDraft((prev) => ({ ...prev, budget: e.target.value }))} />
                 </div>
               </div>
               <div>
                 <label className={styles.fieldLabel}>Deliverables (one per line)</label>
-                <textarea
-                  className={styles.textarea}
-                  rows={4}
-                  value={(briefDraft.deliverables || []).join('\n')}
-                  onChange={(e) =>
-                    setBriefDraft((prev) => ({
-                      ...prev,
-                      deliverables: e.target.value
-                        .split('\n')
-                        .map((s) => s.trim())
-                        .filter(Boolean),
-                    }))
-                  }
-                />
+                <textarea className={styles.textarea} rows={4} value={(briefDraft.deliverables || []).join('\n')} onChange={(e) => setBriefDraft((prev) => ({ ...prev, deliverables: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean) }))} />
               </div>
             </div>
           )}
         </Card>
       )}
 
-      {/* Tab 7: Activity History */}
       {activeTab === 'activity' && (
         <Card className={styles.panel}>
           <h2 className={styles.panelTitle}>Activity History</h2>
-          <p className={styles.panelSub}>Actual project and analysis events from your database.</p>
+          <p className={styles.panelSub}>Real project events derived from saved records.</p>
           <ul className={styles.timeline}>
             {activityEvents.map((ev) => (
               <li key={ev.id} className={styles.timelineItem}>
@@ -545,9 +608,7 @@ export function ProjectDetails() {
                 <div>
                   <strong className={styles.timelineTitle}>{ev.label}</strong>
                   <p className={styles.itemDesc}>{ev.detail}</p>
-                  <span className={styles.metaText}>
-                    {new Date(ev.timestamp).toLocaleString()}
-                  </span>
+                  <span className={styles.metaText}>{new Date(ev.timestamp).toLocaleString()}</span>
                 </div>
               </li>
             ))}
